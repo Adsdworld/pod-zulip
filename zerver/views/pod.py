@@ -1,5 +1,6 @@
+import re
+
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
@@ -7,7 +8,6 @@ from django.views.decorators.http import require_POST
 
 from zerver.actions.create_realm import do_create_realm
 from zerver.actions.create_user import do_create_user
-from zerver.forms import check_subdomain_available
 from zerver.lib.exceptions import AccessDeniedError, JsonableError
 from zerver.lib.response import json_success
 from zerver.lib.typed_endpoint import typed_endpoint
@@ -30,10 +30,8 @@ def create_pod_organization(
 
     realm = Realm.objects.filter(string_id=subdomain).first()
     if realm is None:
-        try:
-            check_subdomain_available(subdomain, allow_reserved_subdomain=True)
-        except ValidationError as error:
-            raise JsonableError(error.message)
+        if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?", subdomain):
+            raise JsonableError("Invalid subdomain.")
         realm = do_create_realm(string_id=subdomain, name=name)
         do_create_user(
             owner_email,

@@ -21,6 +21,7 @@ class PodOrganizationTest(ZulipTestCase):
         self.assertEqual(self.create("acme"), 200)
         self.assertEqual(self.create("acme"), 200)
         self.assertEqual(self.create("team"), 200)
+        self.assertEqual(self.create("sd"), 200)
         realm = Realm.objects.get(string_id="acme")
         self.assertEqual(
             UserProfile.objects.get(realm=realm, delivery_email="owner@example.net").role,
@@ -30,5 +31,5 @@ class PodOrganizationTest(ZulipTestCase):
     def test_refusals(self) -> None:
         self.assertEqual(self.create("acme", "wrong"), 403)
         self.assertEqual(self.create("zulipinternal"), 400)
-        self.assertEqual(self.create("a"), 400)
+        self.assertEqual(self.create("a_b"), 400)
         self.assertFalse(Realm.objects.filter(string_id="acme").exists())
