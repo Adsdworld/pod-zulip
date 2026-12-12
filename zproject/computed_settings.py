@@ -48,6 +48,7 @@ from .configured_settings import (
     MEMCACHED_USERNAME,
     PUSH_NOTIFICATION_BOUNCER_URL,
     RATE_LIMITING_RULES,
+    REALM_HOST_PATTERN,
     REALM_HOSTS,
     REGISTER_LINK_DISABLED,
     REMOTE_POSTGRES_HOST,
@@ -239,6 +240,8 @@ ALLOWED_HOSTS += ["127.0.0.1", "localhost"]
 ALLOWED_HOSTS += [EXTERNAL_HOST_WITHOUT_PORT, "." + EXTERNAL_HOST_WITHOUT_PORT]
 # ... and with the hosts in REALM_HOSTS.
 ALLOWED_HOSTS += REALM_HOSTS.values()
+if REALM_HOST_PATTERN:
+    ALLOWED_HOSTS.append("." + REALM_HOST_PATTERN.split("{}")[1].lstrip("."))
 
 MIDDLEWARE = [
     "zerver.middleware.TagRequests",

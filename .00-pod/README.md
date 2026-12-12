@@ -31,6 +31,12 @@ at the first sign-in. Create the organization with the
 email of your GitLab account to be its owner. Without the option, only the sign-in with an email is offered. A change of these settings takes effect when the pod
 `zulip-0` is recreated.
 
+## One organization for each group
+
+With `groups=zulip:80` in `FLUX_REPOS`, the organization `<name>` answers on `zulip.<name>.apps.k3s.$DOMAIN`, once the
+group is listed in the volume `apphosts` of the stack. Until GitLab creates them, an organization is created with
+`manage.py create_realm <name> <email> <full name> --string-id <name>`.
+
 ## Branches
 
 | Branch | Content |
