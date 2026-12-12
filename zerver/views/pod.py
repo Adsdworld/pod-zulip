@@ -51,6 +51,9 @@ def create_pod_organization(
         if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?", subdomain):
             raise JsonableError("Invalid subdomain.")
         realm = do_create_realm(string_id=subdomain, name=name)
+
+    humans = UserProfile.objects.filter(realm=realm, is_bot=False)
+    if not humans.exists():
         do_create_user(
             owner_email,
             None,
@@ -61,6 +64,10 @@ def create_pod_organization(
             tos_version=UserProfile.TOS_VERSION_BEFORE_FIRST_LOGIN,
             acting_user=None,
         )
+    elif not humans.filter(
+        delivery_email__iexact=owner_email, role=UserProfile.ROLE_REALM_OWNER, is_active=True
+    ).exists():
+        raise JsonableError("Subdomain is already in use.")
 
     return json_success(request, data={"url": realm.url})
 

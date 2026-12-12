@@ -5,14 +5,16 @@ from zerver.models.realms import get_realm
 
 
 class PodOrganizationTest(ZulipTestCase):
-    def create(self, subdomain: str, secret: str = "s3cret") -> int:
+    def create(
+        self, subdomain: str, secret: str = "s3cret", owner: str = "owner@example.net"
+    ) -> int:
         with self.settings(POD_PROVISION_SECRET="s3cret"):
             result = self.client_post(
                 "/api/pod/organizations",
                 {
                     "subdomain": subdomain,
                     "name": "Acme",
-                    "owner_email": "owner@example.net",
+                    "owner_email": owner,
                     "owner_name": "Owner",
                 },
                 HTTP_AUTHORIZATION=f"Bearer {secret}",
@@ -31,6 +33,7 @@ class PodOrganizationTest(ZulipTestCase):
         )
 
     def test_refusals(self) -> None:
+        self.assertEqual(self.create("zulip"), 400)
         self.assertEqual(self.create("acme", "wrong"), 403)
         self.assertEqual(self.create("zulipinternal"), 400)
         self.assertEqual(self.create("a_b"), 400)
