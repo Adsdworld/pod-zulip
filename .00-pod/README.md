@@ -8,7 +8,7 @@ Kubernetes of [pod-gitlab-ce](https://github.com/Adsdworld/pod-gitlab-ce).
 In the `.env` of the stack:
 
 ```
-FLUX_REPOS=https://github.com/Adsdworld/pod-zulip.git//.00-pod/k8s?ref=custom/13.5
+FLUX_REPOS=https://github.com/Adsdworld/pod-zulip.git//.00-pod/k8s?ref=custom/13.5&oidc=/complete/oidc/
 ```
 
 Then `docker compose up -d`. Zulip answers on `https://pod-zulip.<owner>.apps.k3s.$DOMAIN`, in the namespace `adsdworld-pod-zulip`.
@@ -23,6 +23,14 @@ docker compose exec k3s-1 kubectl -n adsdworld-pod-zulip exec zulip-0 -c zulip -
   runuser -u zulip -- /home/zulip/deployments/current/manage.py generate_realm_creation_link
 ```
 
+## Sign in with GitLab
+
+With `oidc=/complete/oidc/` the stack makes the GitLab application and puts its identifiers in the Secret `stack-oidc`:
+the sign-in page offers GitLab only, without password nor sign-up link, and a GitLab user who is invited, or any of them if the organization asks for no invitation, gets an account
+at the first sign-in. Create the organization with the
+email of your GitLab account to be its owner. Without the option, only the sign-in with an email is offered. A change of these settings takes effect when the pod
+`zulip-0` is recreated.
+
 ## Branches
 
 | Branch | Content |
@@ -35,4 +43,4 @@ A push on `custom/13.5` builds `ghcr.io/adsdworld/pod-zulip:custom-13.5` with
 
 ## What does not exist yet
 
-No outgoing email, no sign-in with GitLab, no backups.
+No outgoing email, no backups.
