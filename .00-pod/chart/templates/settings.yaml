@@ -19,8 +19,9 @@ data:
   host: {{ $host | quote }}
   administrator: {{ printf "admin@%s" .Values.stack.domain | quote }}
   {{- if $issuer }}
-  auth-backends: GenericOpenIdConnectBackend,EmailAuthBackend
+  auth-backends: GenericOpenIdConnectBackend
   custom-settings: |
+    REGISTER_LINK_DISABLED = True
     SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
         "gitlab": {
             "oidc_url": {{ $issuer | quote }},

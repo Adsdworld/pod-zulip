@@ -26,9 +26,10 @@ docker compose exec k3s-1 kubectl -n adsdworld-pod-zulip exec zulip-0 -c zulip -
 ## Sign in with GitLab
 
 With `oidc=/complete/oidc/` the stack makes the GitLab application and puts its identifiers in the Secret `stack-oidc`:
-the sign-in page offers GitLab, and a GitLab user who is invited, or any of them if the organization asks for no invitation, gets an account
+the sign-in page offers GitLab only, without password nor sign-up link, and a GitLab user who is invited, or any of them if the organization asks for no invitation, gets an account
 at the first sign-in. Create the organization with the
-email of your GitLab account to be its owner. Without the option, only the sign-in with an email is offered.
+email of your GitLab account to be its owner. Without the option, only the sign-in with an email is offered. A change of these settings takes effect when the pod
+`zulip-0` is recreated.
 
 ## Branches
 
