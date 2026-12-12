@@ -1,0 +1,36 @@
+{{- $host := printf "%s.apps.%s" .Values.name .Values.stack.domain }}
+{{- $old := (lookup "v1" "Secret" .Release.Namespace "zulip-passwords").data | default dict }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: zulip-passwords
+type: Opaque
+data:
+  {{- range list "postgres-password" "password" "rabbitmq-password" "redis-password" "memcached-password" "secret-key" }}
+  {{ . }}: {{ index $old . | default (randAlphaNum 32 | b64enc) }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zulip
+data:
+  host: {{ $host | quote }}
+  administrator: {{ printf "admin@%s" .Values.stack.domain | quote }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zulip
+spec:
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zulip
+                port:
+                  number: 80

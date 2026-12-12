@@ -1,0 +1,99 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: docker-zulip
+spec:
+  interval: 1h
+  url: https://github.com/zulip/docker-zulip
+  ref:
+    tag: 13.5-0
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zulip-settings
+spec:
+  releaseName: zulip-settings
+  interval: 10m
+  chart:
+    spec:
+      chart: ./.00-pod/chart
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: flux-repo
+  valuesFrom:
+    - kind: ConfigMap
+      name: stack
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zulip
+spec:
+  releaseName: zulip
+  dependsOn:
+    - name: zulip-settings
+  interval: 10m
+  timeout: 30m
+  install:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: ./helm/zulip
+      sourceRef:
+        kind: GitRepository
+        name: docker-zulip
+  values:
+    image:
+      repository: ghcr.io/adsdworld/pod-zulip
+      tag: custom-13.5
+      pullPolicy: Always
+    startupProbe:
+      failureThreshold: 120
+    zulip:
+      environment:
+        SETTING_EXTERNAL_HOST:
+          valueFrom:
+            configMapKeyRef:
+              name: zulip
+              key: host
+        SETTING_ZULIP_ADMINISTRATOR:
+          valueFrom:
+            configMapKeyRef:
+              name: zulip
+              key: administrator
+        CONFIG_application_server__http_only: "true"
+        LOADBALANCER_IPS: 10.42.0.0/16
+        SECRETS_secret_key:
+          valueFrom:
+            secretKeyRef:
+              name: zulip-passwords
+              key: secret-key
+    postgresql:
+      auth:
+        existingSecret: zulip-passwords
+      primary:
+        networkPolicy:
+          enabled: false
+    rabbitmq:
+      auth:
+        existingPasswordSecret: zulip-passwords
+      rbac:
+        create: false
+      clustering:
+        enabled: false
+      networkPolicy:
+        enabled: false
+    redis:
+      auth:
+        existingSecret: zulip-passwords
+        existingSecretPasswordKey: redis-password
+      networkPolicy:
+        enabled: false
+    memcached:
+      auth:
+        existingPasswordSecret: zulip-passwords
+      networkPolicy:
+        enabled: false
