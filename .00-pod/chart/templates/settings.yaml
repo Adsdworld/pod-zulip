@@ -1,4 +1,4 @@
-{{- $host := printf "%s.apps.%s" .Values.name .Values.stack.domain }}
+{{- $host := .Values.stack.host }}
 {{- $old := (lookup "v1" "Secret" .Release.Namespace "zulip-passwords").data | default dict }}
 apiVersion: v1
 kind: Secret

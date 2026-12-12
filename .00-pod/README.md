@@ -11,7 +11,7 @@ In the `.env` of the stack:
 FLUX_REPOS=https://github.com/Adsdworld/pod-zulip.git//.00-pod/k8s?ref=custom/13.5
 ```
 
-Then `docker compose up -d`. Zulip answers on `https://zulip.apps.$DOMAIN`, in the namespace `adsdworld-pod-zulip`.
+Then `docker compose up -d`. Zulip answers on `https://pod-zulip.<owner>.apps.k3s.$DOMAIN`, in the namespace `adsdworld-pod-zulip`.
 The passwords of its services are generated in the cluster at the first installation.
 
 ## Create the organization
