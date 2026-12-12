@@ -75,6 +75,21 @@ spec:
       auth:
         existingSecret: zulip-passwords
       primary:
+        lifecycleHooks:
+          postStart:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  tries=0
+                  until pg_isready -q -h 127.0.0.1; do
+                    tries=$((tries + 1))
+                    [ $tries -lt 300 ] || exit 1
+                    sleep 2
+                  done
+                  echo "ALTER USER zulip PASSWORD :'password';" |
+                    psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U zulip -d zulip -v password="$(cat "$POSTGRES_PASSWORD_FILE")"
         networkPolicy:
           enabled: false
     rabbitmq:
