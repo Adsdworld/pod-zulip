@@ -64,6 +64,28 @@ spec:
             configMapKeyRef:
               name: zulip
               key: administrator
+        ZULIP_AUTH_BACKENDS:
+          valueFrom:
+            configMapKeyRef:
+              name: zulip
+              key: auth-backends
+        ZULIP_CUSTOM_SETTINGS:
+          valueFrom:
+            configMapKeyRef:
+              name: zulip
+              key: custom-settings
+        SECRETS_social_auth_oidc_client_id:
+          valueFrom:
+            secretKeyRef:
+              name: stack-oidc
+              key: client_id
+              optional: true
+        SECRETS_social_auth_oidc_secret:
+          valueFrom:
+            secretKeyRef:
+              name: stack-oidc
+              key: client_secret
+              optional: true
         CONFIG_application_server__http_only: "true"
         LOADBALANCER_IPS: 10.42.0.0/16
         SECRETS_secret_key:

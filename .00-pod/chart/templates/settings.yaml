@@ -1,4 +1,5 @@
 {{- $host := .Values.stack.host }}
+{{- $issuer := .Values.stack.issuer }}
 {{- $old := (lookup "v1" "Secret" .Release.Namespace "zulip-passwords").data | default dict }}
 apiVersion: v1
 kind: Secret
@@ -17,6 +18,22 @@ metadata:
 data:
   host: {{ $host | quote }}
   administrator: {{ printf "admin@%s" .Values.stack.domain | quote }}
+  {{- if $issuer }}
+  auth-backends: GenericOpenIdConnectBackend,EmailAuthBackend
+  custom-settings: |
+    SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
+        "gitlab": {
+            "oidc_url": {{ $issuer | quote }},
+            "display_name": "GitLab",
+            "client_id": get_secret("social_auth_oidc_client_id"),
+            "secret": get_secret("social_auth_oidc_secret"),
+            "auto_signup": True,
+        }
+    }
+  {{- else }}
+  auth-backends: EmailAuthBackend
+  custom-settings: ""
+  {{- end }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
