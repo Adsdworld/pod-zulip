@@ -20,6 +20,7 @@ class PodOrganizationTest(ZulipTestCase):
     def test_create_organization_once(self) -> None:
         self.assertEqual(self.create("acme"), 200)
         self.assertEqual(self.create("acme"), 200)
+        self.assertEqual(self.create("team"), 200)
         realm = Realm.objects.get(string_id="acme")
         self.assertEqual(
             UserProfile.objects.get(realm=realm, delivery_email="owner@example.net").role,

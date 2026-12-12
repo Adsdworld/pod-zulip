@@ -31,7 +31,7 @@ def create_pod_organization(
     realm = Realm.objects.filter(string_id=subdomain).first()
     if realm is None:
         try:
-            check_subdomain_available(subdomain)
+            check_subdomain_available(subdomain, allow_reserved_subdomain=True)
         except ValidationError as error:
             raise JsonableError(error.message)
         realm = do_create_realm(string_id=subdomain, name=name)
