@@ -37,6 +37,8 @@ With `groups=zulip:80` in `FLUX_REPOS`, the organization `<name>` answers on `zu
 group is listed in the volume `apphosts` of the stack. Until GitLab creates them, an organization is created with
 `manage.py create_realm <name> <email> <full name> --string-id <name>`.
 
+With `provision=/api/pod/organizations`, GitLab creates these organizations itself, with a secret of the stack.
+
 ## Branches
 
 | Branch | Content |

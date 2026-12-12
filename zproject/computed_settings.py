@@ -88,6 +88,7 @@ SECRET_KEY = get_mandatory_secret("secret_key")
 
 # A shared secret, used to authenticate different parts of the app to each other.
 SHARED_SECRET = get_mandatory_secret("shared_secret")
+POD_PROVISION_SECRET = get_secret("pod_provision_secret")
 
 # We use this salt to hash a user's email into a filename for their user-uploaded
 # avatar.  If this salt is discovered, attackers will only be able to determine

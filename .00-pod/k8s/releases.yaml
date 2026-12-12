@@ -86,6 +86,12 @@ spec:
               name: stack-oidc
               key: client_secret
               optional: true
+        SECRETS_pod_provision_secret:
+          valueFrom:
+            secretKeyRef:
+              name: stack-provision
+              key: secret
+              optional: true
         CONFIG_application_server__http_only: "true"
         LOADBALANCER_IPS: 10.42.0.0/16
         SECRETS_secret_key:
