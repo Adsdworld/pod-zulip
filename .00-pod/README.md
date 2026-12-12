@@ -39,6 +39,8 @@ group is listed in the volume `apphosts` of the stack. Until GitLab creates them
 
 With `provision=/api/pod/organizations`, GitLab creates these organizations itself, with a secret of the stack.
 
+The members of a group enter its organization without invitation, its owners as organization owners, and blocking or removing a GitLab account deactivates its Zulip accounts.
+
 ## Branches
 
 | Branch | Content |

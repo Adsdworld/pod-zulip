@@ -5,13 +5,35 @@ from django.http import HttpRequest, HttpResponse
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from pydantic import Json
 
 from zerver.actions.create_realm import do_create_realm
-from zerver.actions.create_user import do_create_user
+from zerver.actions.create_user import do_create_user, do_reactivate_user
+from zerver.actions.users import do_deactivate_user
 from zerver.lib.exceptions import AccessDeniedError, JsonableError
 from zerver.lib.response import json_success
 from zerver.lib.typed_endpoint import typed_endpoint
-from zerver.models import Realm, UserProfile
+from zerver.models import Realm, RealmAuditLog, UserProfile
+from zerver.models.realm_audit_logs import AuditLogEventType
+
+
+def check_pod_secret(request: HttpRequest) -> None:
+    secret = settings.POD_PROVISION_SECRET
+    if not secret or not constant_time_compare(
+        request.headers.get("Authorization", ""), f"Bearer {secret}"
+    ):
+        raise AccessDeniedError
+
+
+def deactivated_by_pod(user_profile: UserProfile) -> bool:
+    last = (
+        RealmAuditLog.objects.filter(
+            modified_user=user_profile, event_type=AuditLogEventType.USER_DEACTIVATED
+        )
+        .order_by("-id")
+        .first()
+    )
+    return last is not None and last.acting_user_id is None
 
 
 @csrf_exempt
@@ -20,11 +42,7 @@ from zerver.models import Realm, UserProfile
 def create_pod_organization(
     request: HttpRequest, *, subdomain: str, name: str, owner_email: str, owner_name: str
 ) -> HttpResponse:
-    secret = settings.POD_PROVISION_SECRET
-    if not secret or not constant_time_compare(
-        request.headers.get("Authorization", ""), f"Bearer {secret}"
-    ):
-        raise AccessDeniedError
+    check_pod_secret(request)
     if subdomain in [Realm.SUBDOMAIN_FOR_ROOT_DOMAIN, settings.SYSTEM_BOT_REALM]:
         raise JsonableError("Subdomain reserved.")
 
@@ -45,3 +63,24 @@ def create_pod_organization(
         )
 
     return json_success(request, data={"url": realm.url})
+
+
+@csrf_exempt
+@require_POST
+@typed_endpoint
+def set_pod_user_state(request: HttpRequest, *, email: str, active: Json[bool]) -> HttpResponse:
+    check_pod_secret(request)
+    users = UserProfile.objects.filter(
+        delivery_email__iexact=email, is_bot=False, is_active=not active
+    ).exclude(realm__string_id=settings.SYSTEM_BOT_REALM)
+
+    changed = 0
+    for user_profile in users:
+        if not active:
+            do_deactivate_user(user_profile, acting_user=None)
+        elif deactivated_by_pod(user_profile):
+            do_reactivate_user(user_profile, acting_user=None)
+        else:
+            continue
+        changed += 1
+    return json_success(request, data={"changed": changed})

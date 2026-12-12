@@ -94,6 +94,7 @@ from zerver.lib.dev_ldap_directory import init_fakeldap
 from zerver.lib.email_validation import email_allowed_for_realm, validate_email_not_already_in_realm
 from zerver.lib.exceptions import JsonableError
 from zerver.lib.mobile_auth_otp import is_valid_otp
+from zerver.lib.pod_access import apply_pod_access
 from zerver.lib.rate_limiter import RateLimitedObject, client_is_exempt_from_rate_limiting
 from zerver.lib.redis_utils import get_dict_from_redis, get_redis_client, put_dict_in_redis
 from zerver.lib.request import RequestNotes
@@ -2771,6 +2772,11 @@ def social_auth_finish(
     mobile_flow_otp = strategy.session_get("mobile_flow_otp")
     desktop_flow_otp = strategy.session_get("desktop_flow_otp")
     validate_otp_params(mobile_flow_otp, desktop_flow_otp)
+
+    if backend.name == "oidc":
+        user_profile = apply_pod_access(
+            realm, user_profile, email_address, full_name, cast(dict[str, Any], response)
+        )
 
     if user_profile is None or user_profile.is_mirror_dummy:
         is_signup = strategy.session_get("is_signup") == "1" or backend.should_auto_signup()
