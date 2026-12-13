@@ -483,6 +483,7 @@ DEMO_ORG_DEADLINE_DAYS: int | None = None
 # and values are alternate hosts.
 # The values will also be added to ALLOWED_HOSTS.
 REALM_HOSTS: dict[str, str] = {}
+REALM_HOST_PATTERN: str | None = None
 
 # Map used to rewrite the URIs for certain realms during mobile
 # authentication.  This, combined with adding the relevant hosts to

@@ -2,3 +2,4 @@ stack:
   domain: example.com
   host: zulip.example.com
   issuer: ""
+  groupHost: ""

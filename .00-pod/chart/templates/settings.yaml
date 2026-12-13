@@ -1,5 +1,6 @@
 {{- $host := .Values.stack.host }}
 {{- $issuer := .Values.stack.issuer }}
+{{- $groupHost := .Values.stack.groupHost }}
 {{- $old := (lookup "v1" "Secret" .Release.Namespace "zulip-passwords").data | default dict }}
 apiVersion: v1
 kind: Secret
@@ -20,7 +21,14 @@ data:
   administrator: {{ printf "admin@%s" .Values.stack.domain | quote }}
   {{- if $issuer }}
   auth-backends: GenericOpenIdConnectBackend
+  {{- else }}
+  auth-backends: EmailAuthBackend
+  {{- end }}
   custom-settings: |
+    {{- if $groupHost }}
+    REALM_HOST_PATTERN = {{ $groupHost | quote }}
+    {{- end }}
+    {{- if $issuer }}
     REGISTER_LINK_DISABLED = True
     SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
         "gitlab": {
@@ -31,10 +39,7 @@ data:
             "auto_signup": True,
         }
     }
-  {{- else }}
-  auth-backends: EmailAuthBackend
-  custom-settings: ""
-  {{- end }}
+    {{- end }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

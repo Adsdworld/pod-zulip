@@ -95,6 +95,7 @@ from zerver.views.navigation_views import (
     update_navigation_view,
 )
 from zerver.views.onboarding_steps import mark_onboarding_step_as_read
+from zerver.views.pod import create_pod_organization, set_pod_user_state
 from zerver.views.presence import (
     get_presence_backend,
     get_status_backend,
@@ -910,6 +911,8 @@ for app_name in settings.EXTRA_INSTALLED_APPS:
 # Used internally for communication between tusd and Django,
 urls += [
     path("api/internal/tusd", handle_tusd_hook),
+    path("api/pod/organizations", create_pod_organization),
+    path("api/pod/users", set_pod_user_state),
 ]
 
 if settings.TEST_SUITE:

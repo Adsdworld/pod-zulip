@@ -48,6 +48,7 @@ from .configured_settings import (
     MEMCACHED_USERNAME,
     PUSH_NOTIFICATION_BOUNCER_URL,
     RATE_LIMITING_RULES,
+    REALM_HOST_PATTERN,
     REALM_HOSTS,
     REGISTER_LINK_DISABLED,
     REMOTE_POSTGRES_HOST,
@@ -87,6 +88,7 @@ SECRET_KEY = get_mandatory_secret("secret_key")
 
 # A shared secret, used to authenticate different parts of the app to each other.
 SHARED_SECRET = get_mandatory_secret("shared_secret")
+POD_PROVISION_SECRET = get_secret("pod_provision_secret")
 
 # We use this salt to hash a user's email into a filename for their user-uploaded
 # avatar.  If this salt is discovered, attackers will only be able to determine
@@ -239,6 +241,8 @@ ALLOWED_HOSTS += ["127.0.0.1", "localhost"]
 ALLOWED_HOSTS += [EXTERNAL_HOST_WITHOUT_PORT, "." + EXTERNAL_HOST_WITHOUT_PORT]
 # ... and with the hosts in REALM_HOSTS.
 ALLOWED_HOSTS += REALM_HOSTS.values()
+if REALM_HOST_PATTERN:
+    ALLOWED_HOSTS.append("." + REALM_HOST_PATTERN.split("{}")[1].lstrip("."))
 
 MIDDLEWARE = [
     "zerver.middleware.TagRequests",

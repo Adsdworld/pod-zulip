@@ -1273,6 +1273,8 @@ class Realm(models.Model):
         if subdomain == Realm.SUBDOMAIN_FOR_ROOT_DOMAIN:
             return settings.EXTERNAL_HOST
         default_host = f"{subdomain}.{settings.EXTERNAL_HOST}"
+        if settings.REALM_HOST_PATTERN:
+            default_host = settings.REALM_HOST_PATTERN.format(subdomain)
         return settings.REALM_HOSTS.get(subdomain, default_host)
 
     @property

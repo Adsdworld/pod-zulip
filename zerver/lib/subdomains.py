@@ -42,6 +42,12 @@ def get_subdomain_from_hostname(
         if re.search(rf"^{realm_host}(:\d+)?$", host):
             return subdomain
 
+    if settings.REALM_HOST_PATTERN:
+        prefix, suffix = settings.REALM_HOST_PATTERN.split("{}")
+        m = re.search(rf"^{re.escape(prefix)}([a-z0-9-]+){re.escape(suffix)}(:\d+)?$", host)
+        if m:
+            return m[1]
+
     return default_subdomain
 
 
